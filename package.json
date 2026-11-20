@@ -1,0 +1,28 @@
+{
+  "name": "aquawatch-platform",
+  "version": "1.0.0",
+  "description": "AquaWatch - Connectivity-Aware Mobile Water Leakage Reporting and Resource Conservation Platform",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "db:migrate": "npm --prefix server run db:migrate",
+    "db:seed": "npm --prefix server run db:seed",
+    "build": "npm --prefix client run build"
+  },
+  "keywords": [
+    "pwa",
+    "indexeddb",
+    "offline-first",
+    "mobile-computing",
+    "water-conservation",
+    "react",
+    "leaflet",
+    "express",
+    "prisma",
+    "postgresql"
+  ],
+  "author": "AquaWatch Team",
+  "license": "MIT"
+}

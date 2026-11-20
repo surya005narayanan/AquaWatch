@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CITIZEN
+  ADMINISTRATOR
+  MAINTENANCE
+}
+
+enum ReportStatus {
+  DRAFT
+  PENDING_SYNC
+  SUBMITTED
+  UNDER_REVIEW
+  VERIFIED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+  NEEDS_ATTENTION
+}
+
+enum DuplicateReviewStatus {
+  PENDING
+  CONFIRMED_DUPLICATE
+  SEPARATE_ISSUE
+}
+
+model User {
+  id           String          @id @default(uuid())
+  name         String
+  email        String          @unique
+  passwordHash String
+  role         Role            @default(CITIZEN)
+  phone        String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  reports           Report[]        @relation("CitizenReports")
+  assignedReports   Report[]        @relation("AssignedReports")
+  reportHistory     ReportHistory[] @relation("UpdatedByUser")
+  reviewedDuplicates DuplicateFlag[] @relation("ReviewedByUser")
+
+  @@index([role])
+}
+
+model Report {
+  id              String       @id @default(uuid())
+  clientReportId  String       @unique // Unique idempotency identifier generated on client
+  userId          String?
+  user            User?        @relation("CitizenReports", fields: [userId], references: [id], onDelete: SetNull)
+  
+  category        String       // Pipe Leakage, Overflowing Tap, Damaged Public Water Line, Water Tank Overflow, Unknown Source, Other
+  description     String
+  imageUrl        String?
+  latitude        Float?
+  longitude       Float?
+  manualLocation  String?
+  observedAt      DateTime     @default(now())
+  status          ReportStatus @default(SUBMITTED)
+  
+  assignedToId    String?
+  assignedTo      User?        @relation("AssignedReports", fields: [assignedToId], references: [id], onDelete: SetNull)
+  
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  history         ReportHistory[]
+  primaryFlags    DuplicateFlag[] @relation("PrimaryReport")
+  duplicateFlags  DuplicateFlag[] @relation("DuplicateReport")
+
+  @@index([status])
+  @@index([category])
+  @@index([createdAt])
+  @@index([latitude, longitude])
+}
+
+model ReportHistory {
+  id             String       @id @default(uuid())
+  reportId       String
+  report         Report       @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  
+  previousStatus ReportStatus
+  newStatus      ReportStatus
+  remarks        String?
+  
+  updatedById    String?
+  updatedBy      User?        @relation("UpdatedByUser", fields: [updatedById], references: [id], onDelete: SetNull)
+  
+  timestamp      DateTime     @default(now())
+
+  @@index([reportId])
+  @@index([timestamp])
+}
+
+model DuplicateFlag {
+  id                        String                @id @default(uuid())
+  reportId                  String
+  report                    Report                @relation("PrimaryReport", fields: [reportId], references: [id], onDelete: Cascade)
+  
+  possibleDuplicateReportId String
+  possibleDuplicateReport   Report                @relation("DuplicateReport", fields: [possibleDuplicateReportId], references: [id], onDelete: Cascade)
+  
+  distanceMeters            Float
+  similarityScore           Float                 // Range 0.0 to 1.0
+  reviewStatus              DuplicateReviewStatus @default(PENDING)
+  adminRemarks              String?
+  
+  reviewedById              String?
+  reviewedBy                User?                 @relation("ReviewedByUser", fields: [reviewedById], references: [id], onDelete: SetNull)
+  
+  reviewedAt                DateTime?
+  createdAt                 DateTime              @default(now())
+
+  @@index([reportId])
+  @@index([possibleDuplicateReportId])
+  @@index([reviewStatus])
+}
+
+model SyncLog {
+  id             String   @id @default(uuid())
+  clientReportId String
+  status         String   // SUCCESS, IDEMPOTENT_IGNORED, ERROR
+  message        String?
+  ipAddress      String?
+  timestamp      DateTime @default(now())
+
+  @@index([clientReportId])
+  @@index([timestamp])
+}

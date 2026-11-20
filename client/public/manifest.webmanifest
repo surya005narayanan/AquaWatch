@@ -1,0 +1,17 @@
+{
+  "name": "AquaWatch - Water Leakage Reporting & Conservation",
+  "short_name": "AquaWatch",
+  "description": "Connectivity-Aware Mobile Water Leakage Reporting & Conservation Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

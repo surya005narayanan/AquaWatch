@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.pgdata/
+*.log
+uploads/
+dev.db
+dev.db-journal
+.DS_Store
+Thumbs.db
