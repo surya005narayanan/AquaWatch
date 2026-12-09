@@ -47,8 +47,8 @@ export default function CitizenDashboard() {
       setDrafts(localDrafts || []);
       setPendingQueue(queueItems || []);
 
-      // 2. If online and authenticated, fetch reports from server
-      if (isFullyConnected) {
+      // 2. If online and authenticated, fetch user's reports from server
+      if (isFullyConnected && user) {
         try {
           const res = await api.getReports();
           if (res && res.reports) {
@@ -58,7 +58,7 @@ export default function CitizenDashboard() {
           console.warn('Could not fetch server reports:', e);
         }
       } else {
-        // Fallback to cached reports in IndexedDB
+        // Fallback to locally cached reports in IndexedDB (for offline or guest mode)
         const cached = await db.cachedReports.toArray();
         setServerReports(cached || []);
       }
@@ -71,7 +71,7 @@ export default function CitizenDashboard() {
 
   useEffect(() => {
     loadDashboardData();
-  }, [isFullyConnected]);
+  }, [isFullyConnected, user, isSyncing]);
 
   // Combine reports for stats calculation
   const totalSubmitted = serverReports.length;

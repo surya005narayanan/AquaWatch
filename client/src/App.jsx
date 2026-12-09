@@ -39,6 +39,8 @@ export default function App() {
 
                 {/* Authentication Routes */}
                 <Route path="/login" element={<Login />} />
+                <Route path="/user/login" element={<Login defaultPortal="user" />} />
+                <Route path="/admin/login" element={<Login defaultPortal="admin" />} />
                 <Route path="/register" element={<Register />} />
 
                 {/* Protected Administrative & Maintenance Routes */}

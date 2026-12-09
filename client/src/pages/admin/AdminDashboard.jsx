@@ -54,6 +54,16 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     fetchReports();
+
+    // Auto-refresh when window regains focus or every 10s so new user reports appear promptly
+    const handleFocus = () => fetchReports();
+    window.addEventListener('focus', handleFocus);
+    const interval = setInterval(fetchReports, 10000);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      clearInterval(interval);
+    };
   }, []);
 
   // Filtered reports
@@ -292,7 +302,7 @@ export default function AdminDashboard() {
               <thead className="bg-slate-50 text-slate-700 uppercase font-semibold text-[10px] tracking-wider border-b border-slate-200">
                 <tr>
                   <th className="py-3 px-4">Report ID</th>
-                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4">Category & Details</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Location</th>
                   <th className="py-3 px-4">Reporter</th>
@@ -306,8 +316,18 @@ export default function AdminDashboard() {
                     <td className="py-3 px-4 font-mono font-medium text-slate-900">
                       {rep.clientReportId.slice(0, 10)}
                     </td>
-                    <td className="py-3 px-4 font-semibold text-slate-800">
-                      {rep.category}
+                    <td className="py-3 px-4 max-w-xs">
+                      <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+                        <span>{rep.category}</span>
+                        {rep.imageUrl && (
+                          <span className="text-[10px] font-medium bg-sky-50 text-sky-700 border border-sky-200 px-1.5 py-0.5 rounded">
+                            Photo
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                        {rep.description}
+                      </div>
                     </td>
                     <td className="py-3 px-4">
                       <ReportStatusBadge status={rep.status} size="sm" />

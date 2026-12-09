@@ -10,6 +10,7 @@ import {
   LogIn,
   LogOut,
   User,
+  Shield,
   Menu,
   X,
   Wifi,
@@ -162,13 +163,22 @@ export default function Header() {
                 </button>
               </div>
             ) : (
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-aqua-600 border border-slate-300 hover:border-aqua-500 px-3 py-1.5 rounded-lg transition"
-              >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In</span>
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/user/login"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-aqua-600 border border-slate-300 hover:border-aqua-500 px-3 py-1.5 rounded-lg transition"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  <span>User Sign In</span>
+                </Link>
+                <Link
+                  to="/admin/login"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-3 py-1.5 rounded-lg transition"
+                >
+                  <Shield className="w-3.5 h-3.5" />
+                  <span>Admin Portal</span>
+                </Link>
+              </div>
             )}
           </div>
 
@@ -239,14 +249,24 @@ export default function Header() {
                 </button>
               </div>
             ) : (
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 w-full py-2 bg-aqua-600 text-white rounded-lg text-sm font-medium"
-              >
-                <LogIn className="w-4 h-4" />
-                <span>Sign In / Demo Login</span>
-              </Link>
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/user/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-1.5 py-2 bg-aqua-600 text-white rounded-lg text-xs font-semibold"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  <span>User Sign In</span>
+                </Link>
+                <Link
+                  to="/admin/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-1.5 py-2 bg-slate-900 text-white rounded-lg text-xs font-semibold"
+                >
+                  <Shield className="w-3.5 h-3.5" />
+                  <span>Admin Portal</span>
+                </Link>
+              </div>
             )}
           </div>
         </div>

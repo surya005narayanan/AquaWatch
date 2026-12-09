@@ -33,9 +33,19 @@ export function AuthProvider({ children }) {
     loadUser();
   }, [token]);
 
-  const login = async (email, password) => {
+  const login = async (email, password, allowedRoles = null) => {
     const res = await api.login({ email, password });
     if (res.success && res.token) {
+      if (allowedRoles && !allowedRoles.includes(res.user.role)) {
+        const err = new Error(
+          res.user.role === 'CITIZEN'
+            ? 'This is a Citizen account. Please sign in through the User Portal.'
+            : 'This is an Admin/Maintenance account. Please sign in through the Admin Portal.'
+        );
+        err.code = 'WRONG_PORTAL';
+        err.actualRole = res.user.role;
+        throw err;
+      }
       localStorage.setItem('aquawatch_token', res.token);
       setToken(res.token);
       setUser(res.user);
